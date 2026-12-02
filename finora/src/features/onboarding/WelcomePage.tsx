@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   TrendingUp,
@@ -11,6 +12,23 @@ import {
 import Button from '@/components/ui/Button'
 import { useAuth } from '@/hooks/useAuth'
 
+// ── Session flag ──────────────────────────────────────────────────────────────
+// Written when the user dismisses the welcome page. Prevents them from landing
+// back here if they hit the browser back button during onboarding. Cleared
+// automatically when the browser session ends, which is fine — by the time a
+// returning user opens a new session, onboarding_complete will be true and
+// OnboardingRoute will redirect them to /dashboard before this page loads.
+
+const WELCOME_SEEN_KEY = 'finora_welcome_seen'
+
+function markWelcomeSeen() {
+  try { sessionStorage.setItem(WELCOME_SEEN_KEY, '1') } catch { /* ignore */ }
+}
+
+function hasSeenWelcome(): boolean {
+  try { return sessionStorage.getItem(WELCOME_SEEN_KEY) === '1' } catch { return false }
+}
+
 // ── Feature list ──────────────────────────────────────────────────────────────
 
 const FEATURES = [
@@ -18,7 +36,7 @@ const FEATURES = [
     icon:        TrendingUp,
     color:       'bg-success-50 text-success-600',
     title:       'Track income and expenses',
-    description: 'Log every transaction in seconds. Categorise spending and always know where your money is going.',
+    description: 'Log every transaction in seconds. Categorise your spending and always know where your money is going.',
   },
   {
     icon:        Wallet,
@@ -49,11 +67,20 @@ const FEATURES = [
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 export default function WelcomePage() {
-  const navigate     = useNavigate()
-  const { profile }  = useAuth()
-  const firstName    = profile?.full_name?.split(' ')[0] ?? null
+  const navigate    = useNavigate()
+  const { profile } = useAuth()
+  const firstName   = profile?.full_name?.split(' ')[0] ?? null
+
+  // If the user dismissed this page earlier in the same browser session
+  // (e.g. via the back button), skip straight to onboarding setup.
+  useEffect(() => {
+    if (hasSeenWelcome()) {
+      navigate('/onboarding', { replace: true })
+    }
+  }, [navigate])
 
   function proceed() {
+    markWelcomeSeen()
     navigate('/onboarding')
   }
 
@@ -83,15 +110,15 @@ export default function WelcomePage() {
 
           {/* Headline */}
           <h1 className="text-3xl sm:text-4xl font-bold text-dark-800 leading-tight mb-3">
-            {firstName ? (
-              <>Welcome, {firstName}.</>
-            ) : (
-              <>Your finances,<br />finally under control.</>
-            )}
+            {firstName
+              ? <>Welcome, {firstName}.</>
+              : <>Your finances,<br />finally under control.</>
+            }
           </h1>
 
           <p className="text-dark-400 text-base sm:text-lg max-w-sm mx-auto leading-relaxed">
-            FINORA helps you track every naira, cedi, shilling — or dollar — so you always know where you stand.
+            FINORA is your personal finance companion — built for Africa and the
+            diaspora. Track every naira, cedi, shilling or dollar in one place.
           </p>
         </div>
 
@@ -137,7 +164,7 @@ export default function WelcomePage() {
 
         {/* Footer note */}
         <p className="text-xs text-dark-300 mt-8 text-center">
-          It takes less than two minutes to set up your account.
+          Setup takes less than two minutes.
         </p>
 
       </div>
