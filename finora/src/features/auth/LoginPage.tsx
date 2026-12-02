@@ -16,6 +16,23 @@ const schema = z.object({
 
 type FormData = z.infer<typeof schema>
 
+function friendlyLoginError(message: string): string {
+  const lower = message.toLowerCase()
+  if (lower.includes('email not confirmed')) {
+    return 'You need to verify your email before signing in. Check your inbox for the confirmation link.'
+  }
+  if (lower.includes('invalid login credentials') || lower.includes('invalid credentials')) {
+    return 'Incorrect email or password. Please try again.'
+  }
+  if (lower.includes('after') && lower.includes('second')) {
+    return 'Please wait a moment before trying again.'
+  }
+  if (lower.includes('too many requests') || lower.includes('rate limit')) {
+    return 'Too many attempts. Please wait a few minutes before trying again.'
+  }
+  return 'Something went wrong. Please try again.'
+}
+
 export default function LoginPage() {
   const navigate  = useNavigate()
   const [error,   setError]   = useState('')
@@ -35,7 +52,7 @@ export default function LoginPage() {
     })
 
     if (authError) {
-      setError(authError.message)
+      setError(friendlyLoginError(authError.message))
       setLoading(false)
       return
     }
@@ -88,6 +105,7 @@ export default function LoginPage() {
         <Button
           type="submit"
           loading={loading}
+          disabled={loading}
           fullWidth
           size="lg"
           className="mt-2"

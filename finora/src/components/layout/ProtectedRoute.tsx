@@ -27,9 +27,9 @@ export default function ProtectedRoute() {
     return <Navigate to="/login" replace />
   }
 
-  // Logged in but onboarding not complete
+  // Logged in but onboarding not complete — show welcome page first
   if (profile && !profile.onboarding_complete) {
-    return <Navigate to="/onboarding" replace />
+    return <Navigate to="/welcome" replace />
   }
 
   return <Outlet />

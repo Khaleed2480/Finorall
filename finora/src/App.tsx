@@ -11,6 +11,7 @@ import LoginPage          from '@/features/auth/LoginPage'
 import RegisterPage       from '@/features/auth/RegisterPage'
 import ForgotPasswordPage from '@/features/auth/ForgotPasswordPage'
 import OnboardingPage     from '@/features/onboarding/OnboardingPage'
+import WelcomePage        from '@/features/onboarding/WelcomePage'
 import DashboardPage      from '@/features/dashboard/DashboardPage'
 import AccountsPage       from '@/features/accounts/AccountsPage'
 import TransactionsPage   from '@/features/transactions/TransactionsPage'
@@ -42,6 +43,7 @@ export default function App() {
 
         {/* Onboarding */}
         <Route element={<OnboardingRoute />}>
+          <Route path="/welcome"    element={<WelcomePage />} />
           <Route path="/onboarding" element={<OnboardingPage />} />
         </Route>
 

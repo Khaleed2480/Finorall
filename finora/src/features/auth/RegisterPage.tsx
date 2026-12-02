@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Link, useNavigate } from 'react-router-dom'
-import { Mail, Lock, User } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Mail, Lock, User, CheckCircle } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import Button from '@/components/ui/Button'
 import Input  from '@/components/ui/Input'
@@ -21,10 +21,28 @@ const schema = z.object({
 
 type FormData = z.infer<typeof schema>
 
+function friendlySignupError(message: string): string {
+  const lower = message.toLowerCase()
+  if (lower.includes('after') && lower.includes('second')) {
+    return 'Please wait a moment before trying again.'
+  }
+  if (lower.includes('already registered') || lower.includes('user already exists')) {
+    return 'An account with this email already exists. Try signing in instead.'
+  }
+  if (lower.includes('invalid email')) {
+    return 'That email address doesn\'t look right. Please check and try again.'
+  }
+  if (lower.includes('password')) {
+    return 'Your password doesn\'t meet the requirements. Please choose a stronger password.'
+  }
+  return 'Something went wrong. Please try again.'
+}
+
 export default function RegisterPage() {
-  const navigate  = useNavigate()
-  const [error,   setError]   = useState('')
-  const [loading, setLoading] = useState(false)
+  const [error,     setError]     = useState('')
+  const [loading,   setLoading]   = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+  const [sentEmail, setSentEmail] = useState('')
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -45,12 +63,56 @@ export default function RegisterPage() {
     })
 
     if (authError) {
-      setError(authError.message)
+      setError(friendlySignupError(authError.message))
       setLoading(false)
       return
     }
 
-    navigate('/onboarding')
+    setSentEmail(data.email)
+    setSubmitted(true)
+    setLoading(false)
+  }
+
+  if (submitted) {
+    return (
+      <div className="bg-white rounded-2xl shadow-card-md p-8 animate-slide-up text-center">
+        <div className="flex items-center justify-center mb-4">
+          <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center">
+            <CheckCircle className="w-7 h-7 text-green-600" />
+          </div>
+        </div>
+
+        <h2 className="text-2xl font-bold text-dark-800 mb-2">Check your inbox</h2>
+        <p className="text-dark-400 text-sm mb-1">
+          We sent a verification link to
+        </p>
+        <p className="text-dark-700 font-semibold text-sm mb-5 break-all">
+          {sentEmail}
+        </p>
+        <p className="text-dark-400 text-sm mb-6">
+          Click the link in that email to confirm your account, then come back here to sign in.
+        </p>
+
+        <Link
+          to="/login"
+          className="inline-block w-full text-center bg-gradient-brand text-white font-semibold py-3 px-4 rounded-xl hover:opacity-90 transition-opacity"
+        >
+          Go to sign in
+        </Link>
+
+        <p className="text-xs text-dark-300 mt-5">
+          Didn't receive it? Check your spam folder or{' '}
+          <button
+            type="button"
+            onClick={() => { setSubmitted(false); setError('') }}
+            className="text-peach-600 hover:text-peach-700 font-medium underline"
+          >
+            try again
+          </button>
+          .
+        </p>
+      </div>
+    )
   }
 
   return (
@@ -108,6 +170,7 @@ export default function RegisterPage() {
         <Button
           type="submit"
           loading={loading}
+          disabled={loading}
           fullWidth
           size="lg"
           className="mt-2"
