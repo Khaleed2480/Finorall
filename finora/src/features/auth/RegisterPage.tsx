@@ -23,19 +23,46 @@ type FormData = z.infer<typeof schema>
 
 function friendlySignupError(message: string): string {
   const lower = message.toLowerCase()
+
+  // Rate limiting — "For security purposes, you can only request this after N seconds."
   if (lower.includes('after') && lower.includes('second')) {
-    return 'Please wait a moment before trying again.'
+    return 'Please wait a few seconds, then try again.'
   }
-  if (lower.includes('already registered') || lower.includes('user already exists')) {
+
+  // Duplicate email with email confirmation OFF (auto-confirm mode)
+  if (lower.includes('user already registered') || lower.includes('already registered') || lower.includes('user already exists')) {
     return 'An account with this email already exists. Try signing in instead.'
   }
-  if (lower.includes('invalid email')) {
+
+  // Database trigger failure — most common cause of unexpected errors.
+  // Fires when the profiles table insert trigger fails (RLS, constraint, etc.)
+  if (lower.includes('database error saving new user') || lower.includes('database error creating user') || lower.includes('database error')) {
+    return 'We could not create your account due to a server error. Please try again in a moment.'
+  }
+
+  // Signups disabled at the project level
+  if (lower.includes('signups not allowed') || lower.includes('signup disabled')) {
+    return 'New registrations are currently unavailable. Please try again later.'
+  }
+
+  // Email provider disabled
+  if (lower.includes('email signups are disabled') || lower.includes('email provider disabled')) {
+    return 'Email sign-up is not available right now. Please try again later.'
+  }
+
+  // Invalid or unacceptable email address
+  if (lower.includes('invalid email') || lower.includes('unable to validate email')) {
     return 'That email address doesn\'t look right. Please check and try again.'
   }
-  if (lower.includes('password')) {
-    return 'Your password doesn\'t meet the requirements. Please choose a stronger password.'
+
+  // Weak password — server-side policy rejection
+  if (lower.includes('password should be') || lower.includes('password must be') || lower.includes('weak_password') || lower.includes('password')) {
+    return 'Your password is too weak. Use at least 8 characters with a mix of letters, numbers and symbols.'
   }
-  return 'Something went wrong. Please try again.'
+
+  // Development fallback: show the raw Supabase message so errors are never silent.
+  // In production this still gives useful context without exposing internal details.
+  return `Registration failed: ${message}`
 }
 
 export default function RegisterPage() {
