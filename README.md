@@ -6,6 +6,23 @@ FINORA is a web application that lets individuals track their money across multi
 
 ---
 
+## ⚠️ Important Access Information
+
+FINORA requires email verification before you can sign in.
+
+**When evaluating or testing the app, please follow these steps:**
+
+1. Register an account on the sign-up page.
+2. Check the inbox of the email address you used — a confirmation email will arrive from Supabase within a few seconds.
+3. Click the **Confirm your email** link in that email.
+4. Return to FINORA and sign in with your email and password.
+
+If you sign in before confirming your email, you will see a message asking you to verify first. This is intentional — it is part of the authentication flow, not an error.
+
+> **Tip:** If the confirmation email does not arrive within a minute, check your spam or junk folder.
+
+---
+
 ## The problem it solves
 
 Most personal finance apps are built around a single currency and a single account type. FINORA is built from the ground up for multi-currency, multi-account money management. A user in Lagos might hold a Naira bank account, a dollar savings account, and an M-Pesa wallet simultaneously. FINORA tracks all three, calculates correct balances across transfers between them, and reports totals in the user's chosen default currency.
